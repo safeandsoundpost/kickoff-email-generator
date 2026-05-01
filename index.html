@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <title>Kickoff Email Generator — Safe &amp; Sound Post</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; }
+
+    :root {
+      --bg: #111111;
+      --surface: #1c1c1c;
+      --surface2: #242424;
+      --border: #2e2e2e;
+      --text: #e8e8e8;
+      --muted: #888888;
+      --accent: #ffffff;
+      --tag-bg: #1a1a1a;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Georgia, 'Times New Roman', serif;
+      min-height: 100vh;
+    }
+
+    /* ── Layout ── */
+    .app {
+      display: grid;
+      grid-template-columns: 400px 1fr;
+      grid-template-rows: auto 1fr;
+      min-height: 100vh;
+    }
+
+    .app-header {
+      grid-column: 1 / -1;
+      padding: 24px 36px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .app-header img { height: 28px; width: auto; opacity: 0.9; }
+
+    .app-header-title {
+      font-size: 10px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .sidebar {
+      border-right: 1px solid var(--border);
+      padding: 28px 28px 40px;
+      overflow-y: auto;
+      background: var(--surface);
+    }
+
+    .preview-panel {
+      padding: 32px;
+      overflow-y: auto;
+      background: var(--bg);
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      scrollbar-width: none;
+    }
+    .preview-panel::-webkit-scrollbar { display: none; }
+
+    /* ── Form ── */
+    .section-label {
+      font-size: 9px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin: 0 0 14px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    input[type="text"],
+    input[type="url"] {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: Georgia, serif;
+      font-size: 13px;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+
+    input[type="text"]:focus,
+    input[type="url"]:focus {
+      border-color: #555;
+    }
+
+    input::placeholder { color: #444; }
+
+    select {
+      width: 100%;
+      background: var(--surface2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: Georgia, serif;
+      font-size: 13px;
+      padding: 9px 12px;
+      outline: none;
+      transition: border-color 0.15s;
+      appearance: none;
+      -webkit-appearance: none;
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%23888'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 12px center;
+      padding-right: 32px;
+    }
+
+    select:focus { border-color: #555; }
+    select option { background: #1c1c1c; color: #e8e8e8; }
+    select:disabled { color: var(--muted); cursor: default; opacity: 0.6; }
+
+    .persistent-section {
+      background: var(--tag-bg);
+      border: 1px solid var(--border);
+      padding: 16px;
+      margin-bottom: 24px;
+    }
+
+    .persistent-badge {
+      display: inline-block;
+      font-size: 8px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+      border: 1px solid #333;
+      padding: 2px 6px;
+      margin-bottom: 12px;
+    }
+
+    .saved-indicator {
+      font-size: 9px;
+      letter-spacing: 1px;
+      color: #555;
+      text-transform: uppercase;
+      margin-top: 4px;
+      transition: color 0.3s;
+    }
+
+    .saved-indicator.flash { color: #888; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-block;
+      font-family: Georgia, serif;
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border: none;
+      padding: 12px 24px;
+      transition: opacity 0.15s;
+    }
+
+    .btn:hover { opacity: 0.8; }
+    .btn:active { opacity: 0.6; }
+
+    .btn-primary {
+      background: #ffffff;
+      color: #111111;
+      width: 100%;
+      margin-top: 8px;
+    }
+
+    .btn-copy {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid #333;
+      font-size: 10px;
+      padding: 8px 18px;
+    }
+
+    .btn-copy.copied { color: var(--text); border-color: #555; }
+
+    .actions-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    /* ── Preview ── */
+    .preview-label {
+      font-size: 9px;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .preview-frame-wrap {
+      background: #111;
+      border: 1px solid var(--border);
+    }
+
+    #preview-frame {
+      width: 100%;
+      border: none;
+      display: block;
+      min-height: 600px;
+      overflow: hidden;
+    }
+
+    .divider { height: 1px; background: var(--border); margin: 20px 0; }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #333; }
+  </style>
+</head>
+<body>
+
+<div class="app">
+
+  <!-- Header -->
+  <header class="app-header">
+    <img src="https://f005.backblazeb2.com/file/safeandsound-uploads/From_Client/_General/EMAIL+NOTIFCATION/Assets/Banner.png" alt="Safe &amp; Sound Post" />
+    <span class="app-header-title">Kickoff Email Generator</span>
+    <a href="https://home.safeandsoundpost.com" style="margin-left: auto; font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: #888; text-decoration: none; border: 1px solid #2e2e2e; border-radius: 6px; padding: 6px 14px; transition: color 0.15s, border-color 0.15s;" onmouseover="this.style.color='#e8e8e8';this.style.borderColor='#555'" onmouseout="this.style.color='#888';this.style.borderColor='#2e2e2e'">← Home</a>
+  </header>
+
+  <!-- Sidebar Form -->
+  <aside class="sidebar">
+
+    <!-- Persistent links -->
+    <p class="section-label">Persistent Defaults</p>
+    <div class="persistent-section">
+      <span class="persistent-badge">Saved across sessions</span>
+
+      <div class="form-group">
+        <label for="url-post-materials">Post Materials Turnover PDF</label>
+        <input type="url" id="url-post-materials" placeholder="Google Drive or PDF link" />
+        <div class="saved-indicator" id="saved-post-materials">—</div>
+      </div>
+
+      <div class="form-group" style="margin-bottom:0;">
+        <label for="url-composer">Composer Turnover PDF</label>
+        <input type="url" id="url-composer" placeholder="Google Drive or PDF link" />
+        <div class="saved-indicator" id="saved-composer">—</div>
+      </div>
+    </div>
+
+    <!-- Per-project fields -->
+    <p class="section-label">Project Details</p>
+
+    <div class="form-group">
+      <label for="f-client-name">Client Greeting</label>
+      <input type="text" id="f-client-name" placeholder="e.g. Janet-Rose and Team" />
+    </div>
+
+    <div class="form-group">
+      <label for="f-project-title">Project Title</label>
+      <input type="text" id="f-project-title" placeholder="e.g. Welcome to Kurosawa House" />
+    </div>
+
+    <div class="form-group">
+      <label for="f-production-co">Production Company</label>
+      <input type="text" id="f-production-co" placeholder="e.g. I'm a Big Fan Productions Inc." />
+    </div>
+
+    <div class="divider"></div>
+    <p class="section-label">Per-Project Links</p>
+
+    <div class="form-group">
+      <label for="f-upload-url">Upload Portal URL</label>
+      <input type="url" id="f-upload-url" placeholder="https://website.safeandsoundpost.com/uploads?code=…" />
+    </div>
+
+    <div class="form-group">
+      <label for="f-drive-url">Project Google Drive URL</label>
+      <input type="url" id="f-drive-url" placeholder="https://drive.google.com/drive/folders/…" />
+    </div>
+
+    <div class="form-group">
+      <label for="wave-invoice-picker">Wave Invoice</label>
+      <select id="wave-invoice-picker">
+        <option value="" disabled selected>Loading invoices…</option>
+      </select>
+      <div class="saved-indicator" id="wave-invoice-status">—</div>
+    </div>
+
+    <div class="form-group">
+      <label for="f-invoice-url">Invoice URL</label>
+      <input type="url" id="f-invoice-url" placeholder="https://link.waveapps.com/…" />
+    </div>
+
+    <div class="form-group">
+      <label for="f-deposit-amount">Deposit Amount Required</label>
+      <input type="text" id="f-deposit-amount" placeholder="e.g. $2,500.00" />
+    </div>
+
+    <div class="form-group">
+      <label for="f-contract-url">Contract Sign URL</label>
+      <input type="url" id="f-contract-url" placeholder="https://…" />
+    </div>
+
+    <div class="form-group" style="display:flex;align-items:flex-start;gap:10px;margin-top:-4px;">
+      <input type="checkbox" id="f-signwell" style="width:auto;margin-top:3px;accent-color:#888;cursor:pointer;" />
+      <label for="f-signwell" style="text-transform:none;letter-spacing:0.5px;font-size:11px;color:var(--muted);cursor:pointer;line-height:1.5;">Sending contract via SignWell<br/><span style="color:#444;font-size:10px;">Client will get a separate email to sign</span></label>
+    </div>
+
+    <div class="divider"></div>
+    <p class="section-label">Sign-Off</p>
+
+    <div class="form-group">
+      <label for="f-signer-name">Name</label>
+      <input type="text" id="f-signer-name" placeholder="e.g. Thom O'Neil" />
+    </div>
+
+    <div class="form-group">
+      <label for="f-signer-title">Title</label>
+      <input type="text" id="f-signer-title" placeholder="e.g. Co-Owner / Re-Recording Mixer / Sound Supervisor" />
+    </div>
+
+    <button class="btn btn-primary" id="copy-btn" onclick="copyHTML()" style="margin-top:24px;">Copy HTML →</button>
+
+  </aside>
+
+  <!-- Preview Panel -->
+  <main class="preview-panel">
+    <div class="actions-row">
+      <span class="preview-label">Email Preview</span>
+    </div>
+
+    <div class="preview-frame-wrap">
+      <iframe id="preview-frame" title="Email Preview" srcdoc=" " scrolling="no"></iframe>
+    </div>
+  </main>
+
+</div>
+
+<script>
+  // ── Defaults ────────────────────────────────────────────────────────────────
+  const DEFAULTS = {
+    postMaterials: {
+      url: 'https://drive.google.com/file/d/1GXsTjAxSKsjKMV9SZPu1S7PJjweBiSNQ/view?usp=sharing',
+      label: 'Post-Production Material Submission Guide_SAS_2026_V3_020826'
+    },
+    composer: {
+      url: 'https://drive.google.com/file/d/1qbWImq28uRBee7ses_axlQzPAmKzY4je/view?usp=sharing',
+      label: 'Safe & Sound Long Form Composer Delivery Guide'
+    }
+  };
+
+  const LS_KEY_POST = 'ss_postMaterialsUrl';
+  const LS_KEY_COMP = 'ss_composerUrl';
+
+  // ── Init ─────────────────────────────────────────────────────────────────────
+  function init() {
+    const postEl = document.getElementById('url-post-materials');
+    const compEl = document.getElementById('url-composer');
+
+    postEl.value = localStorage.getItem(LS_KEY_POST) || DEFAULTS.postMaterials.url;
+    compEl.value = localStorage.getItem(LS_KEY_COMP) || DEFAULTS.composer.url;
+
+    updateSavedIndicator('post-materials', postEl.value);
+    updateSavedIndicator('composer', compEl.value);
+
+    postEl.addEventListener('change', () => savePersistent(LS_KEY_POST, postEl.value, 'post-materials'));
+    compEl.addEventListener('change', () => savePersistent(LS_KEY_COMP, compEl.value, 'composer'));
+
+    // Default sign-off
+    document.getElementById('f-signer-name').value = "Thom O'Neil";
+    document.getElementById('f-signer-title').value = "Co-Owner / Re-Recording Mixer / Sound Supervisor";
+
+    generateAndPreview();
+  }
+
+  function savePersistent(key, value, indicatorId) {
+    if (value.trim()) {
+      localStorage.setItem(key, value.trim());
+      flashIndicator(indicatorId, 'Saved');
+    }
+  }
+
+  function updateSavedIndicator(id, value) {
+    const el = document.getElementById('saved-' + id);
+    el.textContent = value ? 'Default loaded' : '—';
+  }
+
+  function flashIndicator(id, text) {
+    const el = document.getElementById('saved-' + id);
+    el.textContent = text;
+    el.classList.add('flash');
+    setTimeout(() => el.classList.remove('flash'), 1500);
+  }
+
+  // ── HTML generation ──────────────────────────────────────────────────────────
+  function esc(str) {
+    return String(str)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
+  function val(id) {
+    return document.getElementById(id).value.trim();
+  }
+
+  function generateHTML() {
+    const clientName    = val('f-client-name')    || 'Client and Team';
+    const projectTitle  = val('f-project-title')  || 'Your Project';
+    const productionCo  = val('f-production-co')  || '';
+    const uploadUrl     = val('f-upload-url')      || '#';
+    const driveUrl      = val('f-drive-url')       || '#';
+    const invoiceUrl    = val('f-invoice-url')     || '#';
+    const depositAmount = val('f-deposit-amount');
+    const contractUrl   = val('f-contract-url');
+    const signwell      = document.getElementById('f-signwell').checked;
+    const signerName    = val('f-signer-name')     || 'Safe &amp; Sound Post';
+    const signerTitle   = val('f-signer-title')    || '';
+    const postUrl       = val('url-post-materials')|| DEFAULTS.postMaterials.url;
+    const compUrl       = val('url-composer')      || DEFAULTS.composer.url;
+
+    const subtitle = productionCo
+      ? `${esc(productionCo)} &nbsp;·&nbsp; Safe &amp; Sound Post`
+      : 'Safe &amp; Sound Post';
+
+    return `<!DOCTYPE html>
+<html>
+<head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Project Kickoff — Safe &amp; Sound Post</title>
+<style>.footer-link:hover { color: #aaaaaa !important; }</style>
+</head>
+<body style="margin:0;padding:0;background-color:#111111;font-family:Georgia,'Times New Roman',serif;">
+
+  <div style="max-width:600px;margin:0 auto;background-color:#1c1c1c;
+    background-image:url('https://f005.backblazeb2.com/file/safeandsound-uploads/From_Client/_General/EMAIL+NOTIFCATION/Assets/Checkers.png');
+    background-size:180px auto;
+    background-position:top right;
+    background-repeat:no-repeat;">
+
+    <!-- HEADER -->
+    <div style="padding:36px 40px 28px;text-align:center;border-bottom:1px solid #303030;">
+      <img src="https://f005.backblazeb2.com/file/safeandsound-uploads/From_Client/_General/EMAIL+NOTIFCATION/Assets/Banner.png" alt="Safe &amp; Sound Post" style="max-width:280px;height:auto;display:block;margin:0 auto;" />
+      <p style="margin:14px 0 0;font-size:10px;letter-spacing:3px;text-transform:uppercase;color:#aaaaaa;">Audio Post Production &nbsp;·&nbsp; Project Kickoff</p>
+    </div>
+
+    <!-- INTRO -->
+    <div style="padding:32px 40px 0;">
+      <p style="margin:0 0 8px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#aaaaaa;">Welcome to the Project</p>
+      <h2 style="margin:0 0 10px;font-size:24px;font-weight:normal;color:#ffffff;letter-spacing:0.3px;">
+        <img src="https://f005.backblazeb2.com/file/safeandsound-uploads/From_Client/_General/EMAIL+NOTIFCATION/Assets/Projects+Star.png" alt="" style="width:18px;height:auto;vertical-align:middle;opacity:0.7;margin-right:8px;" />${esc(projectTitle)}
+      </h2>
+      <p style="margin:0;font-size:12px;color:#aaaaaa;letter-spacing:0.5px;">${subtitle}</p>
+    </div>
+
+    <!-- DIVIDER -->
+    <div style="margin:26px 40px;border-top:1px solid #303030;"></div>
+
+    <!-- GREETING -->
+    <div style="padding:0 40px;">
+      <p style="margin:0;font-size:14px;line-height:1.8;color:#e8e8e8;">Hi ${esc(clientName)},</p>
+      <p style="margin:14px 0 0;font-size:14px;line-height:1.8;color:#cccccc;">
+        We're excited to be working with you on <em>${esc(projectTitle)}</em>. Below you'll find everything you need to get your materials to us and stay in sync throughout the project.
+      </p>
+    </div>
+
+    <!-- DIVIDER -->
+    <div style="margin:28px 40px;border-top:1px solid #303030;"></div>
+
+    <!-- SECTION 1: UPLOAD PORTAL -->
+    <div style="padding:0 40px;">
+      <p style="margin:0 0 10px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#aaaaaa;">01 — Materials Delivery</p>
+      <h3 style="margin:0 0 12px;font-size:18px;font-weight:normal;color:#ffffff;">Upload Portal</h3>
+      <p style="margin:0 0 20px;font-size:13px;line-height:1.8;color:#cccccc;">
+        Please use our secure upload portal to deliver all project materials. This is our preferred method for receiving files.
+      </p>
+      <table style="border-collapse:collapse;">
+        <tr>
+          <td style="background-color:#ffffff;padding:12px 28px;">
+            <a href="${esc(uploadUrl)}" style="font-family:Georgia,serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#111111;text-decoration:none;">Upload Files →</a>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- DIVIDER -->
+    <div style="margin:28px 40px;border-top:1px solid #303030;"></div>
+
+    <!-- SECTION 2: POST MATERIALS TURNOVER -->
+    <div style="padding:0 40px;">
+      <p style="margin:0 0 10px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#aaaaaa;">02 — Turnover Instructions</p>
+      <h3 style="margin:0 0 12px;font-size:18px;font-weight:normal;color:#ffffff;">Post Materials Turnover</h3>
+      <p style="margin:0 0 14px;font-size:13px;line-height:1.8;color:#cccccc;">Please review our submission guide before delivering your materials:</p>
+      <table style="width:100%;border-collapse:collapse;border:1px solid #303030;">
+        <tr style="background-color:#191919;">
+          <td style="padding:13px 18px;">
+            <span style="color:#555555;margin-right:10px;">—</span><a href="${esc(postUrl)}" style="color:#e8e8e8;text-decoration:none;font-size:13px;">${DEFAULTS.postMaterials.label}</a>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- DIVIDER -->
+    <div style="margin:28px 40px;border-top:1px solid #303030;"></div>
+
+    <!-- SECTION 3: COMPOSER TURNOVER -->
+    <div style="padding:0 40px;">
+      <p style="margin:0 0 10px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#aaaaaa;">03 — Composer Instructions</p>
+      <h3 style="margin:0 0 12px;font-size:18px;font-weight:normal;color:#ffffff;">Composer Turnover Delivery</h3>
+      <p style="margin:0 0 14px;font-size:13px;line-height:1.8;color:#cccccc;">Please pass the following instructions along to your composer for their score delivery:</p>
+      <table style="width:100%;border-collapse:collapse;border:1px solid #303030;">
+        <tr style="background-color:#191919;">
+          <td style="padding:13px 18px;">
+            <span style="color:#555555;margin-right:10px;">—</span><a href="${esc(compUrl)}" style="color:#e8e8e8;text-decoration:none;font-size:13px;">${DEFAULTS.composer.label}</a>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- DIVIDER -->
+    <div style="margin:28px 40px;border-top:1px solid #303030;"></div>
+
+    <!-- SECTION 4: GOOGLE DRIVE -->
+    <div style="padding:0 40px;">
+      <p style="margin:0 0 10px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#aaaaaa;">04 — Shared Documents</p>
+      <h3 style="margin:0 0 12px;font-size:18px;font-weight:normal;color:#ffffff;">Project Google Drive</h3>
+      <p style="margin:0 0 20px;font-size:13px;line-height:1.8;color:#cccccc;">
+        We've set up a shared Google Drive folder for this project. Contracts, spotting notes, schedules, and all project documents will live here throughout production.
+      </p>
+      <table style="border-collapse:collapse;">
+        <tr>
+          <td style="border:1px solid #555555;padding:11px 28px;">
+            <a href="${esc(driveUrl)}" style="font-family:Georgia,serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#aaaaaa;text-decoration:none;">Open Project Folder →</a>
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <!-- DIVIDER -->
+    <div style="margin:28px 40px;border-top:1px solid #303030;"></div>
+
+    <!-- SECTION 5: INVOICE -->
+    <div style="padding:0 40px;">
+      <p style="margin:0 0 10px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#aaaaaa;">05 — Billing</p>
+      <h3 style="margin:0 0 12px;font-size:18px;font-weight:normal;color:#ffffff;">Project Invoice</h3>
+      <p style="margin:0 0 20px;font-size:13px;line-height:1.8;color:#cccccc;">
+        Your project invoice is available to view and pay via the link below.
+      </p>
+      <table style="border-collapse:collapse;">
+        <tr>
+          <td style="background-color:#ffffff;padding:12px 28px;">
+            <a href="${esc(invoiceUrl)}" style="font-family:Georgia,serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#111111;text-decoration:none;">View Invoice →</a>
+          </td>
+        </tr>
+      </table>${depositAmount ? `
+      <table style="width:100%;border-collapse:collapse;border:1px solid #303030;margin-top:20px;">
+        <tr style="background-color:#191919;">
+          <td style="padding:14px 18px;">
+            <p style="margin:0 0 4px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#aaaaaa;">10% Deposit Required</p>
+            <p style="margin:0;font-size:20px;color:#ffffff;letter-spacing:0.5px;">${esc(depositAmount)}</p>
+            <p style="margin:8px 0 0;font-size:12px;line-height:1.7;color:#888888;">A 10% deposit is required to confirm your booking and begin work. Please send payment at your earliest convenience.</p>
+          </td>
+        </tr>
+      </table>` : ''}
+    </div>
+
+    <!-- DIVIDER -->
+    <div style="margin:28px 40px;border-top:1px solid #303030;"></div>
+
+    <!-- SECTION 6: CONTRACT -->
+    ${(contractUrl || signwell) ? `<div style="padding:0 40px;">
+      <p style="margin:0 0 10px;font-size:10px;letter-spacing:2px;text-transform:uppercase;color:#aaaaaa;">06 — Agreement</p>
+      <h3 style="margin:0 0 12px;font-size:18px;font-weight:normal;color:#ffffff;">Sign Your Contract</h3>
+      <p style="margin:0 0 20px;font-size:13px;line-height:1.8;color:#cccccc;">
+        Please review and sign your project contract${contractUrl ? ' at the link below' : ''}. Work begins once both the signed contract and deposit are received.
+      </p>${contractUrl ? `
+      <table style="border-collapse:collapse;">
+        <tr>
+          <td style="border:1px solid #555555;padding:11px 28px;">
+            <a href="${esc(contractUrl)}" style="font-family:Georgia,serif;font-size:12px;letter-spacing:2px;text-transform:uppercase;color:#aaaaaa;text-decoration:none;">Sign Contract →</a>
+          </td>
+        </tr>
+      </table>` : ''}${signwell ? `
+      <table style="width:100%;border-collapse:collapse;border:1px solid #303030;${contractUrl ? 'margin-top:20px;' : ''}">
+        <tr style="background-color:#191919;">
+          <td style="padding:14px 18px;">
+            <p style="margin:0 0 4px;font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:#aaaaaa;">Watch for a SignWell Email</p>
+            <p style="margin:0;font-size:13px;line-height:1.7;color:#cccccc;">You'll be receiving a separate email from <strong style="color:#e8e8e8;">SignWell</strong> with your contract attached for e-signature — please keep an eye out for it.</p>
+          </td>
+        </tr>
+      </table>` : ''}
+    </div>
+
+    <!-- DIVIDER -->
+    <div style="margin:28px 40px;border-top:1px solid #303030;"></div>` : ''}
+
+    <!-- SIGN-OFF -->
+    <div style="padding:32px 40px 0;">
+      <p style="margin:0;font-size:14px;line-height:1.8;color:#cccccc;">
+        Don't hesitate to reach out with any questions. We're looking forward to a great collaboration.
+      </p>
+      <p style="margin:22px 0 0;font-size:13px;color:#e8e8e8;line-height:1.9;">
+        Warmly,<br/>
+        <strong>${esc(signerName)}</strong><br/>
+        <span style="color:#aaaaaa;">${esc(signerTitle)} &nbsp;·&nbsp; Safe &amp; Sound Post</span><br/>
+        <a href="mailto:info@safeandsoundpost.com" style="color:#aaaaaa;text-decoration:none;">info@safeandsoundpost.com</a>
+      </p>
+    </div>
+
+    <!-- FOOTER -->
+    <div style="padding:28px 40px 34px;text-align:center;border-top:1px solid #303030;margin-top:30px;">
+      <p style="margin:0;font-size:10px;color:#555555;letter-spacing:2px;text-transform:uppercase;">
+        <a href="https://www.safeandsoundpost.com" class="footer-link" style="color:#555555;text-decoration:none;letter-spacing:2px;text-transform:uppercase;">Safe &amp; Sound Post</a>
+      </p>
+    </div>
+
+  </div>
+</body>
+</html>`;
+  }
+
+  // ── Preview & Copy ───────────────────────────────────────────────────────────
+  let currentHTML = '';
+
+  function generateAndPreview() {
+    currentHTML = generateHTML();
+    const frame = document.getElementById('preview-frame');
+    const doc = frame.contentDocument || frame.contentWindow.document;
+    doc.open();
+    doc.write(currentHTML);
+    doc.close();
+    try {
+      const style = doc.createElement('style');
+      style.textContent = 'body,html{scrollbar-width:none;}body::-webkit-scrollbar,html::-webkit-scrollbar{display:none;}';
+      doc.head.appendChild(style);
+      setTimeout(() => { frame.style.height = (doc.body.scrollHeight + 40) + 'px'; }, 50);
+    } catch(e) {}
+  }
+
+  function copyHTML() {
+    if (!currentHTML) return;
+    navigator.clipboard.writeText(currentHTML).then(() => {
+      const btn = document.getElementById('copy-btn');
+      btn.textContent = 'Copied ✓';
+      setTimeout(() => {
+        btn.textContent = 'Copy HTML →';
+      }, 2000);
+    });
+  }
+
+  // ── Wave invoice picker ──────────────────────────────────────────────────────
+  async function initWaveInvoices() {
+    const picker = document.getElementById('wave-invoice-picker');
+    const status = document.getElementById('wave-invoice-status');
+    const invoiceMap = {};
+
+    try {
+      const res = await fetch('/api/wave/invoices?pageSize=50');
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const { invoices } = await res.json();
+
+      console.log('[Wave] raw invoices:', JSON.stringify(invoices?.slice(0, 2)));
+
+      if (!invoices || invoices.length === 0) {
+        picker.innerHTML = '<option value="" disabled selected>No invoices found</option>';
+        status.textContent = 'No invoices in Wave';
+        return;
+      }
+
+      invoices.forEach(inv => { invoiceMap[inv.id] = inv; });
+
+      picker.innerHTML =
+        '<option value="" disabled selected>Select a Wave invoice…</option>' +
+        invoices.map(inv => {
+          const num = inv.invoiceNumber || '?';
+          const customer = inv.customer?.name || '(no customer)';
+          const currency = inv.total?.currency?.code || '';
+          const amount = inv.total?.value || '';
+          const date = inv.invoiceDate
+            ? new Date(inv.invoiceDate).toLocaleDateString('en-CA')
+            : '';
+          const escaped = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+          return `<option value="${inv.id}">${escaped(`#${num} — ${customer} — ${currency} ${amount}${date ? ' — ' + date : ''}`)}</option>`;
+        }).join('');
+
+      status.textContent = `${invoices.length} invoice${invoices.length !== 1 ? 's' : ''} loaded`;
+
+    } catch (err) {
+      picker.innerHTML = '<option value="" disabled selected>Couldn\'t load invoices</option>';
+      picker.disabled = true;
+      status.textContent = 'Wave unavailable — paste URL below';
+    }
+
+    picker.addEventListener('change', () => {
+      const inv = invoiceMap[picker.value];
+      if (!inv) return;
+
+      console.log('[Wave] selected invoice:', JSON.stringify(inv));
+
+      document.getElementById('f-invoice-url').value = inv.viewUrl || '';
+
+      const currency = inv.total?.currency?.code || '';
+      const totalNum = parseFloat(String(inv.total?.value ?? '').replace(/,/g, ''));
+      const depositField = document.getElementById('f-deposit-amount');
+
+      if (!isNaN(totalNum) && totalNum > 0) {
+        const deposit = totalNum * 0.10;
+        const formatted = deposit.toLocaleString('en-CA', {
+          minimumFractionDigits: 2, maximumFractionDigits: 2
+        });
+        depositField.value = currency ? `${currency} $${formatted}` : `$${formatted}`;
+        const totalFormatted = totalNum.toLocaleString('en-CA', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+        status.textContent = `${inv.customer?.name || ''} — Total: ${currency} $${totalFormatted}`;
+      } else {
+        status.textContent = `${inv.customer?.name || ''} — total unavailable`;
+      }
+
+      generateAndPreview();
+    });
+  }
+
+  // ── Live preview on input ───────────────────────────────────────────────────
+  document.addEventListener('DOMContentLoaded', () => {
+    init();
+    initWaveInvoices();
+    document.querySelectorAll('input').forEach(el => {
+      el.addEventListener('input', generateAndPreview);
+      el.addEventListener('change', generateAndPreview);
+    });
+  });
+</script>
+
+</body>
+</html>
